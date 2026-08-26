@@ -73,6 +73,7 @@ class LiteCLI
         /model add NAME       모델 다운로드
         /model remove NAME    모델 삭제
         /system TEXT          시스템 프롬프트 설정
+        /system               현재 시스템 프롬프트 보기
         /memory               저장된 대화 메시지 수와 크기 보기
         /clear                현재 대화 메모리 삭제
         /file PATH            파일 직접 읽기
@@ -84,10 +85,13 @@ class LiteCLI
     when "/model"
       manage_model(argument)
     when "/system"
-      raise "시스템 프롬프트를 입력하세요." if argument.to_s.empty?
-      @config["system_prompt"] = argument
-      save_json(@config_path, @config)
-      puts "시스템 프롬프트를 저장했습니다."
+      if argument.to_s.empty?
+        puts "현재 시스템 프롬프트:\n#{@config["system_prompt"]}"
+      else
+        @config["system_prompt"] = argument
+        save_json(@config_path, @config)
+        puts "시스템 프롬프트를 저장했습니다. 다음 실행부터도 유지됩니다."
+      end
     when "/memory"
       puts "#{@messages.length} messages, #{JSON.generate(@messages).bytesize} bytes"
     when "/clear"
