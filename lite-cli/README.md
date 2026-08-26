@@ -33,8 +33,9 @@ lite-cli
 
 ## 기능
 
-- 대화 내용은 `~/.lite-cli/conversation.json`에 저장됩니다.
-- 시스템 프롬프트와 선택 모델은 `~/.lite-cli/config.json`에 저장되며 프로그램을 재시작해도 유지됩니다. `/system`으로 현재 값을 확인하고 `/system TEXT`로 변경합니다.
+- 대화 내용은 프로젝트의 `data/conversation.json`에 저장됩니다.
+- 선택 모델은 `data/config.json`, 시스템 프롬프트는 별도 파일인 `data/prompt.json`에 저장되며 프로그램을 재시작해도 유지됩니다. `/system`으로 현재 값을 확인하고 `/system TEXT`로 변경합니다.
+- 데이터 위치를 바꾸려면 `LITE_CLI_DATA=/path/to/data` 환경 변수를 사용합니다.
 - `/file PATH`, `/shell COMMAND`로 직접 파일을 읽거나 셸 명령을 실행할 수 있습니다.
 - LLM은 native Ollama tool call 또는 JSON fallback으로 `file_read`, `file_write`, `shell_exec`를 호출할 수 있습니다.
 - `/model add NAME`, `/model remove NAME`, `/models`로 모델을 관리합니다.

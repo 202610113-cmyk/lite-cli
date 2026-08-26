@@ -33,11 +33,13 @@ class LiteCLI
     @model = options[:model]
     @confirm = !options[:no_confirm]
     @ollama = URI.parse(ENV.fetch("OLLAMA_HOST", "http://127.0.0.1:11434"))
-    @root = File.expand_path(ENV.fetch("LITE_CLI_HOME", "~/.lite-cli"))
+    @root = File.expand_path(ENV.fetch("LITE_CLI_DATA", File.join(__dir__, "data")))
     FileUtils.mkdir_p(@root)
     @config_path = File.join(@root, "config.json")
     @memory_path = File.join(@root, "conversation.json")
-    @config = load_json(@config_path, {"system_prompt" => DEFAULT_SYSTEM_PROMPT, "model" => nil})
+    @prompt_path = File.join(@root, "prompt.json")
+    @config = load_json(@config_path, {"model" => nil})
+    @prompt = load_json(@prompt_path, {"system_prompt" => DEFAULT_SYSTEM_PROMPT})
     @model ||= @config["model"] || available_models.first
     raise "Ollama 모델이 없습니다. `ollama pull llama3.2` 후 다시 실행하세요." if @model.to_s.empty?
     @messages = load_json(@memory_path, [])
@@ -86,10 +88,10 @@ class LiteCLI
       manage_model(argument)
     when "/system"
       if argument.to_s.empty?
-        puts "현재 시스템 프롬프트:\n#{@config["system_prompt"]}"
+        puts "현재 시스템 프롬프트:\n#{@prompt["system_prompt"]}"
       else
-        @config["system_prompt"] = argument
-        save_json(@config_path, @config)
+        @prompt["system_prompt"] = argument
+        save_json(@prompt_path, @prompt)
         puts "시스템 프롬프트를 저장했습니다. 다음 실행부터도 유지됩니다."
       end
     when "/memory"
@@ -147,7 +149,7 @@ class LiteCLI
   end
 
   def ollama_chat
-    messages = [{"role" => "system", "content" => @config["system_prompt"]}] + @messages
+    messages = [{"role" => "system", "content" => @prompt["system_prompt"]}] + @messages
     body = {"model" => @model, "messages" => messages, "stream" => false}
     body["tools"] = TOOLS unless @tools_supported == false
     request("/api/chat", body: body)
